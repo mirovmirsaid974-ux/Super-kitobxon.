@@ -260,9 +260,7 @@ const step=s=>g.scrollBy({left:s*(g.firstElementChild.offsetWidth+14),behavior:'
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 g.tabIndex=0;g.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 render();
-// Supabase: Project URL va publishable (anon) kalit. secret/service_role kalitni bu yerga yozmang!
-const SB_URL='';
-const SB_KEY='';
+const ENDPOINT='/api/ariza';
 const f=document.getElementById('f'),msg=document.getElementById('msg');
 f.addEventListener('submit',async e=>{e.preventDefault();const m=D[L].m;
 const name=f.n.value.trim(),tel=f.t.value.replace(/\D/g,'');
@@ -271,7 +269,7 @@ if(!/^998\d{9}$/.test(tel)){msg.textContent=m.tel;f.t.focus();return}
 if(!f.c.checked){msg.textContent=m.ok;return}
 const data={ism:name,telefon:'+'+tel,kim_uchun:f.k.value,dars_tili:f.l.value,vaqt:f.v.value,izoh:f.z.value.trim()||null,sayt_tili:L};
 const btn=f.querySelector('[type=submit]');if(btn.disabled)return;
-if(SB_URL&&SB_KEY){btn.disabled=true;msg.textContent='';try{const r=await fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/arizalar',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Prefer:'return=minimal'},body:JSON.stringify(data)});if(!r.ok)throw 0;msg.textContent=m.sent;f.reset();f.t.value='+998 ';return}catch(_){}finally{btn.disabled=false}}
+btn.disabled=true;msg.textContent='';try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;msg.textContent=m.sent;f.reset();f.t.value='+998 ';return}catch(_){}finally{btn.disabled=false}
 msg.textContent=m.off;});
 }
 </script>
