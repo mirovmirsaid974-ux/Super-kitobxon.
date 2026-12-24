@@ -1,6 +1,11 @@
 // Saytdagi arizani Supabase'dagi `arizalar` jadvaliga saqlaydi.
 // Netlify muhit o'zgaruvchilari: SUPABASE_URL, SUPABASE_SECRET_KEY
-export const config = { path: '/api/ariza', method: 'POST' };
+export const config = {
+  path: '/api/ariza',
+  method: 'POST',
+  // Spamdan himoya: bitta IP'dan daqiqasiga 5 tagacha ariza
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
 
 const javob = (status, body) => Response.json(body, { status });
 const matn = v => (typeof v === 'string' ? v.trim() : '');
