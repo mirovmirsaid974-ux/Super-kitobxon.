@@ -182,12 +182,12 @@ form .btn{width:100%;justify-content:center}#msg{margin-top:14px;font-size:14px;
 <div class="ci"><i>◷</i><div><small data-ru="Время занятий">Dars vaqtlari</small><b data-ru="3 раза в неделю или по выходным — время уточнит администратор">Haftada 3 kun yoki dam olish kunlari — vaqtni administrator aytadi</b></div></div>
 </div>
 <form id="f" novalidate>
-<label for="n" data-ru="Ваше имя">Ismingiz</label><input id="n" autocomplete="name" required>
+<label for="n" data-ru="Ваше имя">Ismingiz</label><input id="n" autocomplete="name" maxlength="100" required>
 <label for="t" data-ru="Номер телефона">Telefon raqam</label><input id="t" type="tel" inputmode="tel" value="+998 " required>
 <div class="two"><div><label for="k" data-ru="Для кого">Kim uchun</label><select id="k"><option value="bola" data-ru="Ребёнок (8–12 лет)">Bola (8–12 yosh)</option><option value="katta" data-ru="Взрослый">Kattalar</option></select></div>
 <div><label for="l" data-ru="Язык занятий">Dars tili</label><select id="l"><option value="uz" data-ru="Узбекский">O'zbek</option><option value="ru" data-ru="Русский">Rus</option></select></div></div>
 <label for="v" data-ru="Удобное время">Qulay vaqt</label><select id="v"><option value="3kun" data-ru="3 раза в неделю">Haftada 3 kun</option><option value="dam" data-ru="По выходным">Dam olish kunlari</option></select>
-<label for="z" data-ru="Комментарий (необязательно)">Izoh (ixtiyoriy)</label><textarea id="z" rows="3"></textarea>
+<label for="z" data-ru="Комментарий (необязательно)">Izoh (ixtiyoriy)</label><textarea id="z" rows="3" maxlength="2000"></textarea>
 <div class="ok"><input type="checkbox" id="c" required><label for="c" style="font-weight:500;margin:0" data-ru="Согласен(на) на использование моих данных для связи по заявке.">Ma'lumotlarim ariza bo'yicha bog'lanish uchun ishlatilishiga roziman.</label></div>
 <button class="btn p" type="submit" data-ru="Отправить">Yuborish</button>
 <div id="msg" role="status"></div>
@@ -260,15 +260,18 @@ const step=s=>g.scrollBy({left:s*(g.firstElementChild.offsetWidth+14),behavior:'
 document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);
 g.tabIndex=0;g.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 render();
-const ENDPOINT='';
+// Supabase: Project URL va publishable (anon) kalit. secret/service_role kalitni bu yerga yozmang!
+const SB_URL='';
+const SB_KEY='';
 const f=document.getElementById('f'),msg=document.getElementById('msg');
 f.addEventListener('submit',async e=>{e.preventDefault();const m=D[L].m;
 const name=f.n.value.trim(),tel=f.t.value.replace(/\D/g,'');
 if(!name){msg.textContent=m.name;f.n.focus();return}
 if(!/^998\d{9}$/.test(tel)){msg.textContent=m.tel;f.t.focus();return}
 if(!f.c.checked){msg.textContent=m.ok;return}
-const data={name,phone:'+'+tel,for:f.k.value,lang:f.l.value,time:f.v.value,note:f.z.value,site_lang:L};
-if(ENDPOINT){try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;msg.textContent=m.sent;f.reset();f.t.value='+998 ';return}catch(_){}}
+const data={ism:name,telefon:'+'+tel,kim_uchun:f.k.value,dars_tili:f.l.value,vaqt:f.v.value,izoh:f.z.value.trim()||null,sayt_tili:L};
+const btn=f.querySelector('[type=submit]');if(btn.disabled)return;
+if(SB_URL&&SB_KEY){btn.disabled=true;msg.textContent='';try{const r=await fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/arizalar',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Prefer:'return=minimal'},body:JSON.stringify(data)});if(!r.ok)throw 0;msg.textContent=m.sent;f.reset();f.t.value='+998 ';return}catch(_){}finally{btn.disabled=false}}
 msg.textContent=m.off;});
 }
 </script>
